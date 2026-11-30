@@ -1,5 +1,9 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-11-30 — Dependabot dependency review
+
+PR #415 updates the pinned shared TypeScript CI workflow. PR #419 updates ESLint to 10.15.0. PRs #414 and #418 were declined because Vitest 5.1.2 and its matching coverage provider exclude the Node 20 test target.
+
 ## 2026-11-27 — Funding retries and backend upgrade
 
 The budget list and detail share the same funding dialog. Each open dialog keeps the key for every submitted combination of tenant, scope, unit, operation, amount, effective reason and spent override. The retry window starts at first submission. A successful operation or a newly opened dialog starts a fresh intent. An expired retry prompts the operator to verify the ledger.
