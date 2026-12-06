@@ -417,6 +417,8 @@ services:
       WEBHOOK_SECRET_ALLOW_PLAINTEXT: "false"
       JAVA_OPTS: "-XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+UseStringDeduplication"
       DASHBOARD_CORS_ORIGIN: ${DASHBOARD_ORIGIN:-https://admin.example.com}
+      EVENT_TTL_DAYS: ${EVENT_TTL_DAYS:-90}
+      DELIVERY_TTL_DAYS: ${DELIVERY_TTL_DAYS:-14}
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:7979/actuator/health/readiness"]
       interval: 10s
@@ -450,6 +452,8 @@ services:
       SPRINGDOC_API_DOCS_ENABLED: "false"
       SPRINGDOC_SWAGGER_UI_ENABLED: "false"
       DASHBOARD_CORS_ORIGIN: ${DASHBOARD_ORIGIN:-https://admin.example.com}
+      EVENT_TTL_DAYS: ${EVENT_TTL_DAYS:-90}
+      DELIVERY_TTL_DAYS: ${DELIVERY_TTL_DAYS:-14}
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:7878/actuator/health/readiness"]
       interval: 10s
@@ -475,6 +479,8 @@ services:
       WEBHOOK_SECRET_ENCRYPTION_KEY: ${WEBHOOK_SECRET_ENCRYPTION_KEY:?WEBHOOK_SECRET_ENCRYPTION_KEY must be set}
       WEBHOOK_SECRET_ALLOW_PLAINTEXT: "false"
       CYCLES_METRICS_TENANT_TAG_ENABLED: "false"
+      EVENT_TTL_DAYS: ${EVENT_TTL_DAYS:-90}
+      DELIVERY_TTL_DAYS: ${DELIVERY_TTL_DAYS:-14}
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost:9980/actuator/health/readiness"]
       interval: 10s
@@ -641,6 +647,7 @@ duplicated; do not replace the generated hash with `'unsafe-inline'`.
 | `WEBHOOK_SECRET_ENCRYPTION_KEY` | Yes in prod | (empty in dev) | Shared base64-encoded 32-byte AES-256-GCM key used by admin to encrypt and events to decrypt webhook signing secrets |
 | `WEBHOOK_SECRET_ALLOW_PLAINTEXT` | Dev only | `true` in dev / `false` in prod | Explicit local compatibility opt-out when no encryption key is configured; never enable in production |
 | `WEBHOOK_URL_GUARD_ALLOW_PRIVATE_NETWORKS` | Dev only | `true` in dev / unset in prod | Allows local Docker-network webhook targets; production keeps events `.25`'s private-network SSRF baseline enabled |
+| `EVENT_TTL_DAYS` / `DELIVERY_TTL_DAYS` | No | `90` / `14` | Event and delivery retention in whole days. Production compose passes the same values to `cycles-server`, `cycles-admin` and `cycles-events`, which all write these records; the events worker rejects zero or negative values at startup |
 | `DASHBOARD_ORIGIN` | Yes in prod | `https://admin.example.com` | Origin used by production compose to configure backend CORS |
 | `DASHBOARD_CORS_ORIGIN` | Dev only | `http://localhost:5173` | CORS origin — only needed when browser calls admin server directly (not via nginx proxy) |
 | `ADMIN_UPSTREAM` | No | `http://cycles-admin:7979` | Governance-plane upstream for the dashboard container's bundled nginx proxy (`/v1/*` except the runtime routes below) |

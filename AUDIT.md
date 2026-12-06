@@ -1,5 +1,9 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-12-06 — Runtime retention settings in production Compose
+
+`docker-compose.prod.yml` passed `EVENT_TTL_DAYS` and `DELIVERY_TTL_DAYS` to admin and events but not to the runtime. Runtime 0.1.25.62 reads both (`events.retention.*`) and `EventEmitterRepository` uses them to expire the event and delivery keys it writes, so an operator's custom retention did not reach runtime-created records. The runtime service now receives the same two variables with the same defaults. The README production example, which mirrors that manifest, carried the TTLs on no backend service; all three now have them, and the README environment table lists both variables. A new pin test checks the runtime, admin and events blocks in both files for whole-line TTL mappings, so a commented-out mapping fails. The development Compose sets no TTLs on any service, so every service uses the same defaults there. Found while reviewing the docs quickstart (cycles-docs #1074).
+
 ## 2026-12-06 — v0.1.25.88: bundled backend upgrade
 
 Both Compose manifests and the README example now use runtime 0.1.25.62, admin 0.1.25.58 and events 0.1.25.33, and the dashboard image is 0.1.25.88. `deployment-pins.test.ts` asserts the new fleet. Dashboard code, API usage, minimum server versions and spec alignment (governance 0.1.25.44) are unchanged.

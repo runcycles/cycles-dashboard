@@ -64,6 +64,23 @@ describe('published server deployment pins', () => {
     expect(checks).toBeLessThan(start)
   })
 
+  it.each(['docker-compose.prod.yml', 'README.md'])(
+    '%s passes the same retention settings to every service that writes events',
+    (file) => {
+      const text = source(file)
+      for (const name of ['cycles-server', 'cycles-events', 'cycles-admin']) {
+        const header = new RegExp(String.raw`\r?\n  ${name}:\r?\n`).exec(text)
+        expect(header).not.toBeNull()
+        const rest = text.slice(header!.index + header![0].length)
+        const next = rest.search(/\r?\n  [a-z-]+:\r?\n/)
+        const block = next === -1 ? rest : rest.slice(0, next)
+        // Whole-line matches, so a commented-out mapping does not count.
+        expect(block).toMatch(/^ {6}EVENT_TTL_DAYS: \$\{EVENT_TTL_DAYS:-90\}\r?$/m)
+        expect(block).toMatch(/^ {6}DELIVERY_TTL_DAYS: \$\{DELIVERY_TTL_DAYS:-14\}\r?$/m)
+      }
+    },
+  )
+
   it('keeps webhook-secret and private-network escape hatches development-only', () => {
     const development = source('docker-compose.yml')
     const production = source('docker-compose.prod.yml')
