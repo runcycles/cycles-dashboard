@@ -15,6 +15,10 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
+## [Unreleased]
+
+- Production Compose now passes `EVENT_TTL_DAYS` and `DELIVERY_TTL_DAYS` to the runtime as well as admin and events. The runtime sets expiry on the event and delivery records it creates, so custom retention values previously did not apply to them; they used the 90- and 14-day defaults. The README production example now passes both settings to all three services. Deployments that keep the defaults are unaffected. Redeploying does not change the expiry of records that already exist.
+
 ## [0.1.25.88] — 2026-12-06
 
 - Updated the bundled runtime, admin and events images to 0.1.25.62, 0.1.25.58 and 0.1.25.33. Events 0.1.25.33 fixes a dispatch stall after pre-send deferrals. Admin 0.1.25.57 and events 0.1.25.31 keep `allowed_url_patterns` host wildcards inside the hostname, so review your patterns before upgrading. The events upgrade from the 0.1.25.26 image stops the old worker before the new one starts, and rolling it back needs a queue drain. [Upgrade instructions](OPERATIONS.md#from-the-012587-bundle)
