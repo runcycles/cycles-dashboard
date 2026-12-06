@@ -1,5 +1,9 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-12-06 — Dependabot dependency review
+
+PRs #420 and #421 update the Node setup action to v7.2.0 and the shared TypeScript CI workflow to commit c12ee8c. PRs #422, #424, #425 and #427 update ESLint to 10.16.0, the Vue plugin for Vite to 6.1.1, globals to 17.15.0 and cross-spawn to 7.1.2.
+
 ## 2026-11-30 — Dependabot dependency review
 
 PR #415 updates the pinned shared TypeScript CI workflow. PR #419 updates ESLint to 10.15.0. PRs #414 and #418 were declined because Vitest 5.1.2 and its matching coverage provider exclude the Node 20 test target.
