@@ -31,10 +31,10 @@ services:
     logging: *default-logging
     # Runtime-plane server. Independent release cadence from dashboard +
     # cycles-server-admin — keep in sync with docker-compose.prod.yml.
-    # .58 is the latest published runtime release: it includes the complete
+    # .62 is the latest published runtime release: it includes the complete
     # reservation/evidence surface plus replay, pagination, Redis recovery,
-    # scheduled-maintenance, and observability hardening from .47-.58.
-    image: ghcr.io/runcycles/cycles-server:0.1.25.61
+    # scheduled-maintenance, permission, and observability hardening.
+    image: ghcr.io/runcycles/cycles-server:0.1.25.62
     restart: unless-stopped
     ports:
       - "127.0.0.1:7878:7878"  # loopback-only — see dashboard service note
@@ -69,7 +69,7 @@ services:
     # encryption. Local Docker-network delivery uses the explicit dev escape.
     # Existing evidence-enabled fleets must follow OPERATIONS.md's .24
     # processing-list migration sequence before upgrading.
-    image: ghcr.io/runcycles/cycles-server-events:0.1.25.26
+    image: ghcr.io/runcycles/cycles-server-events:0.1.25.33
     restart: unless-stopped
     ports:
       - "127.0.0.1:7980:7980"  # loopback-only — see dashboard service note
@@ -96,7 +96,7 @@ services:
 
   cycles-admin:
     logging: *default-logging
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.56
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.58
     restart: unless-stopped
     ports:
       - "127.0.0.1:7979:7979"  # loopback-only — see dashboard service note

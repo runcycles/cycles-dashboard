@@ -213,8 +213,67 @@ dashboard image does not need to change for an admin-only version bump.
 
 ## Upgrades and rollback
 
-The bundled stack pins runtime `0.1.25.61`, admin `0.1.25.56`, and events
-`0.1.25.26`. Use a maintenance window for the first admin upgrade to this fleet.
+The bundled stack pins runtime `0.1.25.62`, admin `0.1.25.58`, and events
+`0.1.25.33`.
+
+### Before starting the new events worker
+
+These checks apply on every upgrade path to this fleet. Events `.27`, `.28`,
+`.30` and `.31` cannot run beside older workers, and admin `.57` must ship
+with events `.31` or later.
+
+- **Allowlist host wildcards (admin `.57`, events `.31`).** A host `*` in
+  `allowed_url_patterns` now stays inside the hostname. A target that matched
+  only because the wildcard reached into its path, query or user-info is
+  rejected on create, on updates that supply `url`, and at delivery. Review
+  your patterns first, and upgrade admin and events in the same window.
+- **Older events workers.** Stop every events worker outside this Compose
+  project. Compose runs one events replica and starts the new container only
+  after the old one has stopped. If exact first-send order across the cutover
+  matters, pause every producer, including the runtime's scheduled
+  reservation-expiry events as well as API traffic, and let the old worker
+  drain `dispatch:pending`, `dispatch:retry` and `dispatch:processing`. Keep
+  producers paused until the new worker is running.
+- **Redis ACLs.** The bundled Redis uses a password, not per-key ACLs. If you
+  run the worker as a restricted ACL user, apply the grants in the events
+  [worker upgrade notes](https://github.com/runcycles/cycles-server-events/blob/v0.1.25.33/OPERATIONS.md#upgrading-dispatch-workers) and
+  [terminal-write ACL table](https://github.com/runcycles/cycles-server-events/blob/v0.1.25.33/OPERATIONS.md#redis-acl-for-terminal-delivery-writes),
+  and also allow `HEXISTS` on `dispatch:send:members` and `ZSCORE` on
+  `dispatch:recovery:staged`, which events `.33` reads.
+
+### From the 0.1.25.87 bundle
+
+Dashboard 0.1.25.87 shipped runtime `0.1.25.61`, admin `0.1.25.56` and events
+`0.1.25.26`. If you completed its encrypted-header cutover (older admin
+writers retired and the startup reconciliation run), complete the checks
+above, then upgrade events first and admin and runtime after it is healthy:
+
+```bash
+set -e
+docker compose -f docker-compose.prod.yml pull cycles-events cycles-admin cycles-server
+docker compose -f docker-compose.prod.yml up -d --wait --no-deps cycles-events
+docker compose -f docker-compose.prod.yml up -d --wait --no-deps cycles-admin cycles-server
+```
+
+Then update the dashboard with the commands under **Dashboard bump** below.
+
+If you ran events `.28`–`.32` outside this bundle, a tenant's deliveries can be
+stranded by a lost wakeup that `.33` prevents but does not repair. After the
+last older worker has exited, run `tools/repair/readmit-stranded-tenant-head.lua`
+from the events release once per stranded tenant list. See the
+[events 0.1.25.33 release notes](https://github.com/runcycles/cycles-server-events/releases/tag/v0.1.25.33).
+
+**Events rollback.** Re-pinning the events image below `.28` is not enough.
+The new worker keeps deliveries in queues the older worker cannot read. Follow
+the events [rollback procedure](https://github.com/runcycles/cycles-server-events/blob/v0.1.25.33/OPERATIONS.md#rolling-back-tenant-ordered-dispatch):
+pause producers, drain with the upgraded worker, check again after stopping
+it, and remove the migration counter before the older worker starts.
+
+### From a bundle with admin before 0.1.25.56
+
+Use a maintenance window for the first upgrade to admin `0.1.25.56` or later.
+Complete the [events checks](#before-starting-the-new-events-worker) before
+step 1, which starts the new events worker.
 
 Events `.24` changed the internal members of `evidence:processing` from
 raw source JSON to claim IDs. If evidence signing is enabled, stop every older
@@ -237,7 +296,7 @@ encrypted.
    erase encrypted headers during an unrelated edit.
 3. Take a Redis backup. The example below streams a consistent RDB snapshot
    into the Redis container, then copies it to the host.
-4. Start admin `.56` and restore traffic after readiness. Its default startup
+4. Start the new admin and restore traffic after readiness. Its default startup
    sweep encrypts existing headers. If you override the defaults, set
    `webhook.category-boundary.reconcile-on-startup=true` and
    `webhook.category-boundary.reconcile-dry-run=false`.
@@ -293,6 +352,11 @@ recreates only the changed service. Previous dashboard versions are listed in
 the dashboard alone unless the release notes say the admin minimum moved.
 For the first `.56` admin migration, use the compatible-writer or snapshot
 rollback procedure above. Older admin writers can erase encrypted headers.
+Events is an exception. Rolling the bundled `.33` back to `.26` needs the
+[events rollback](#from-the-012587-bundle) procedure, and a rollback to an
+intermediate release still needs upgraded workers to drain retry checkpoints
+(to `.30` or earlier) and pending subscription-health updates (to `.29` or earlier) first;
+see the events [worker upgrade notes](https://github.com/runcycles/cycles-server-events/blob/v0.1.25.33/OPERATIONS.md#upgrading-dispatch-workers).
 
 ## Backup and restore
 

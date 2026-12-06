@@ -384,7 +384,7 @@ services:
       - cycles
 
   dashboard:
-    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.87
+    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.88
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/"]
@@ -406,7 +406,7 @@ services:
       - cycles
 
   cycles-admin:
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.56
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.58
     restart: unless-stopped
     environment:
       REDIS_HOST: redis
@@ -438,7 +438,7 @@ services:
   # for the local demo identity, or set the CyclesEvidence env vars on both
   # cycles-server and cycles-events in your deployment.
   cycles-server:
-    image: ghcr.io/runcycles/cycles-server:0.1.25.61
+    image: ghcr.io/runcycles/cycles-server:0.1.25.62
     restart: unless-stopped
     environment:
       REDIS_HOST: redis
@@ -466,7 +466,7 @@ services:
   # .24+ must first drain evidence:processing with the old workers; see
   # OPERATIONS.md. .25 also enforces the private-network SSRF baseline.
   cycles-events:
-    image: ghcr.io/runcycles/cycles-server-events:0.1.25.26
+    image: ghcr.io/runcycles/cycles-server-events:0.1.25.33
     restart: unless-stopped
     environment:
       REDIS_HOST: redis

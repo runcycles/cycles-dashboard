@@ -31,7 +31,7 @@ services:
 
   dashboard:
     logging: *default-logging
-    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.87
+    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.88
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -63,10 +63,10 @@ services:
   cycles-server:
     logging: *default-logging
     # Runtime-plane server. Release cadence is independent of dashboard +
-    # cycles-server-admin. .58 is the latest published runtime release and
+    # cycles-server-admin. .62 is the latest published runtime release and
     # rolls up reservation/evidence, replay, pagination, Redis recovery,
-    # scheduled-maintenance, and observability hardening through .58.
-    image: ghcr.io/runcycles/cycles-server:0.1.25.61
+    # scheduled-maintenance, permission, and observability hardening.
+    image: ghcr.io/runcycles/cycles-server:0.1.25.62
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -111,7 +111,7 @@ services:
     # owner-fenced dispatch, durable terminal transitions, and evidence work.
     # Evidence-enabled upgrades MUST follow OPERATIONS.md's .24 processing-
     # list migration sequence before starting the new worker.
-    image: ghcr.io/runcycles/cycles-server-events:0.1.25.26
+    image: ghcr.io/runcycles/cycles-server-events:0.1.25.33
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -143,7 +143,7 @@ services:
 
   cycles-admin:
     logging: *default-logging
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.56
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.58
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
