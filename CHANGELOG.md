@@ -15,7 +15,7 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
-## [Unreleased]
+## [0.1.25.89] — 2026-12-06
 
 - Production Compose now passes `EVENT_TTL_DAYS` and `DELIVERY_TTL_DAYS` to the runtime as well as admin and events. The runtime sets expiry on the event and delivery records it creates, so custom retention values previously did not apply to them; they used the 90- and 14-day defaults. The README production example now passes both settings to all three services. Deployments that keep the defaults are unaffected. Redeploying does not change the expiry of records that already exist.
 

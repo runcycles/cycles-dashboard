@@ -1,6 +1,6 @@
 # Cycles Admin Dashboard — Audit
 
-## 2026-12-06 — Runtime retention settings in production Compose
+## 2026-12-06 — v0.1.25.89: runtime retention settings in production Compose
 
 `docker-compose.prod.yml` passed `EVENT_TTL_DAYS` and `DELIVERY_TTL_DAYS` to admin and events but not to the runtime. Runtime 0.1.25.62 reads both (`events.retention.*`) and `EventEmitterRepository` uses them to expire the event and delivery keys it writes, so an operator's custom retention did not reach runtime-created records. The runtime service now receives the same two variables with the same defaults. The README production example, which mirrors that manifest, carried the TTLs on no backend service; all three now have them, and the README environment table lists both variables. A new pin test checks the runtime, admin and events blocks in both files for whole-line TTL mappings, so a commented-out mapping fails. The development Compose sets no TTLs on any service, so every service uses the same defaults there. Found while reviewing the docs quickstart (cycles-docs #1074).
 
@@ -95,7 +95,7 @@ Consolidates PRs #359, #357, #356, #358, #355, and #362: Vue Router 5.4.0, Vue T
 
 Consolidates Dependabot PRs #350 and #349: globals 17.13.0 and undici 7.30.0. Application code and API behavior are unchanged. The existing Node 20/22 lint, typecheck, build, test coverage (95% line minimum), and security checks must pass on the combined commit before merge. Local lint, typecheck, build, and tests pass with 98.21% line coverage.
 
-**Current release:** v0.1.25.88 (2026-12-06)
+**Current release:** v0.1.25.89 (2026-12-06)
 
 ## Baseline requirements
 
