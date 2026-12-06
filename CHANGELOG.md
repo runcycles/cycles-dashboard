@@ -15,6 +15,11 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
+## [0.1.25.88] — 2026-12-06
+
+- Updated the bundled runtime, admin and events images to 0.1.25.62, 0.1.25.58 and 0.1.25.33. Events 0.1.25.33 fixes a dispatch stall after pre-send deferrals. Admin 0.1.25.57 and events 0.1.25.31 keep `allowed_url_patterns` host wildcards inside the hostname, so review your patterns before upgrading. The events upgrade from the 0.1.25.26 image stops the old worker before the new one starts, and rolling it back needs a queue drain. [Upgrade instructions](OPERATIONS.md#from-the-012587-bundle)
+- No dashboard code changes. Admin and runtime minimums are unchanged.
+
 ## [0.1.25.87] — 2026-11-27
 
 - Retrying the same funding request in an open dialog reuses its idempotency key for up to 24 hours. After a timeout, keep the dialog open to retry. Check the ledger before closing it and starting a new request.

@@ -3,9 +3,9 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const EXPECTED = {
-  'cycles-server': '0.1.25.61',
-  'cycles-server-admin': '0.1.25.56',
-  'cycles-server-events': '0.1.25.26',
+  'cycles-server': '0.1.25.62',
+  'cycles-server-admin': '0.1.25.58',
+  'cycles-server-events': '0.1.25.33',
 } as const
 
 function source(path: string): string {
@@ -15,11 +15,11 @@ function source(path: string): string {
 describe('published server deployment pins', () => {
   it('pins the patch dashboard image in production Compose and the README example', () => {
     for (const file of ['docker-compose.prod.yml', 'README.md']) {
-      expect(source(file)).toContain('ghcr.io/runcycles/cycles-dashboard:0.1.25.87')
+      expect(source(file)).toContain('ghcr.io/runcycles/cycles-dashboard:0.1.25.88')
       expect(source(file)).not.toMatch(/ghcr\.io\/runcycles\/cycles-dashboard:(?:latest|main)\b/)
     }
-    expect(JSON.parse(source('package.json')).version).toBe('0.1.25.87')
-    expect(JSON.parse(source('package-lock.json')).version).toBe('0.1.25.87')
+    expect(JSON.parse(source('package.json')).version).toBe('0.1.25.88')
+    expect(JSON.parse(source('package-lock.json')).version).toBe('0.1.25.88')
   })
 
   it.each(['docker-compose.yml', 'docker-compose.prod.yml', 'README.md'])(
@@ -35,7 +35,7 @@ describe('published server deployment pins', () => {
 
   it('documents the rollout-sensitive events upgrade and ordered fleet rollout', () => {
     const operations = source('OPERATIONS.md')
-    expect(operations).toContain('runtime `0.1.25.61`, admin `0.1.25.56`')
+    expect(operations).toContain('runtime `0.1.25.62`, admin `0.1.25.58`')
     expect(operations).toContain('`evidence:processing`')
     const readers = operations.indexOf('up -d --wait --no-deps cycles-server cycles-events')
     const stopAdmin = operations.indexOf('stop cycles-admin', readers)
@@ -45,6 +45,23 @@ describe('published server deployment pins', () => {
     expect(stopAdmin).toBeGreaterThan(readers)
     expect(backup).toBeGreaterThan(stopAdmin)
     expect(startAdmin).toBeGreaterThan(backup)
+  })
+
+  it('upgrades events before admin and runtime from the 0.1.25.87 bundle', () => {
+    const operations = source('OPERATIONS.md')
+    const start = operations.indexOf('### From the 0.1.25.87 bundle')
+    const end = operations.indexOf('### From a bundle with admin before 0.1.25.56', start)
+    expect(start).toBeGreaterThan(-1)
+    expect(end).toBeGreaterThan(start)
+    const section = operations.slice(start, end)
+    const events = section.indexOf('up -d --wait --no-deps cycles-events')
+    const rest = section.indexOf('up -d --wait --no-deps cycles-admin cycles-server')
+    expect(events).toBeGreaterThan(-1)
+    expect(rest).toBeGreaterThan(events)
+    expect(section).toContain('rolling-back-tenant-ordered-dispatch')
+    const checks = operations.indexOf('### Before starting the new events worker')
+    expect(checks).toBeGreaterThan(-1)
+    expect(checks).toBeLessThan(start)
   })
 
   it('keeps webhook-secret and private-network escape hatches development-only', () => {
