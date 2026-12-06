@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   ci:
-    uses: runcycles/.github/.github/workflows/ci-typescript.yml@6d405565e6d9dc0d8943d02c2d29c3e113c20e58 # main
+    uses: runcycles/.github/.github/workflows/ci-typescript.yml@c12ee8cfca521d74e75a017945e71ef561d1f957 # main
     with:
       run-lint: true
