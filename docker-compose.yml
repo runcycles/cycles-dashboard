@@ -137,6 +137,9 @@ services:
     volumes:
       - redis-data:/data
     command: redis-server --appendonly yes
+    # Must match the app services: without it, a Docker restart brings the
+    # apps back but leaves redis stopped (UnknownHostException: redis).
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
