@@ -451,7 +451,6 @@ services:
       CYCLES_METRICS_TENANT_TAG_ENABLED: "false"
       SPRINGDOC_API_DOCS_ENABLED: "false"
       SPRINGDOC_SWAGGER_UI_ENABLED: "false"
-      DASHBOARD_CORS_ORIGIN: ${DASHBOARD_ORIGIN:-https://admin.example.com}
       EVENT_TTL_DAYS: ${EVENT_TTL_DAYS:-90}
       DELIVERY_TTL_DAYS: ${DELIVERY_TTL_DAYS:-14}
     healthcheck:
@@ -574,12 +573,12 @@ docker compose -f docker-compose.prod.yml up -d
 
 ### CORS
 
-In production, the dashboard's nginx reverse-proxies `/v1/` to the backend services, so normal browser API calls are same-origin. Still set `DASHBOARD_ORIGIN` in `docker-compose.prod.yml`; compose passes it to the backend CORS allowlists for direct probes, split-host deployments, and operational consistency.
+In production, the dashboard's nginx reverse-proxies `/v1/` to the backend services, so browser API calls are same-origin and need no preflight. Set `DASHBOARD_ORIGIN` in `docker-compose.prod.yml` to the public dashboard origin anyway: compose passes it to the admin server's CORS allowlist (`DASHBOARD_CORS_ORIGIN` on `cycles-admin`). Browsers send `Origin` on writes, nginx forwards it, and admin rejects a write from an unlisted origin with 403 `Invalid CORS request`. The runtime (`cycles-server`) has no CORS allowlist and does not read the variable, so runtime paths must stay behind the proxy.
 
-CORS actively matters when the browser talks directly to a backend service (e.g., during development with Vite's proxy, or non-standard deployments where the dashboard and API are on different origins). In that case:
+The same allowlist covers deployments where the dashboard and admin API are on different origins, and development, where Vite's proxy forwards the browser's `Origin: http://localhost:5173` on writes. In every case:
 - Set `DASHBOARD_ORIGIN` / `DASHBOARD_CORS_ORIGIN` to the exact dashboard URL (e.g., `https://admin.example.com`).
 - Do **not** use `*` — the admin server only allows the configured origin.
-- The admin server only permits `X-Admin-API-Key` and `Content-Type` headers through CORS.
+- The admin server permits only these request headers through CORS: `X-Admin-API-Key`, `X-Cycles-API-Key`, `Content-Type`, `X-Request-Id`, `X-Cycles-Trace-Id`, `traceparent` and `tracestate`.
 
 ### TLS
 
@@ -648,8 +647,8 @@ duplicated; do not replace the generated hash with `'unsafe-inline'`.
 | `WEBHOOK_SECRET_ALLOW_PLAINTEXT` | Dev only | `true` in dev / `false` in prod | Explicit local compatibility opt-out when no encryption key is configured; never enable in production |
 | `WEBHOOK_URL_GUARD_ALLOW_PRIVATE_NETWORKS` | Dev only | `true` in dev / unset in prod | Allows local Docker-network webhook targets; production keeps events `.25`'s private-network SSRF baseline enabled |
 | `EVENT_TTL_DAYS` / `DELIVERY_TTL_DAYS` | No | `90` / `14` | Event and delivery retention in whole days. Production compose passes the same values to `cycles-server`, `cycles-admin` and `cycles-events`, which all write these records; the events worker rejects zero or negative values at startup |
-| `DASHBOARD_ORIGIN` | Yes in prod | `https://admin.example.com` | Origin used by production compose to configure backend CORS |
-| `DASHBOARD_CORS_ORIGIN` | Dev only | `http://localhost:5173` | CORS origin — only needed when browser calls admin server directly (not via nginx proxy) |
+| `DASHBOARD_ORIGIN` | Yes in prod | `https://admin.example.com` | Public dashboard origin; production compose passes it to the admin server as `DASHBOARD_CORS_ORIGIN` |
+| `DASHBOARD_CORS_ORIGIN` | Yes (admin) | `http://localhost:5173` | Admin server CORS allowlist (comma-separated). Must include the dashboard's public origin, even behind the nginx proxy, because browsers send `Origin` on writes. Set through `DASHBOARD_ORIGIN` in production Compose. The runtime does not read it. |
 | `ADMIN_UPSTREAM` | No | `http://cycles-admin:7979` | Governance-plane upstream for the dashboard container's bundled nginx proxy (`/v1/*` except the runtime routes below) |
 | `RUNTIME_UPSTREAM` | No | `http://cycles-server:7878` | Runtime-plane upstream for the bundled nginx proxy (`/v1/reservations/*`, `/v1/evidence/*`, `/v1/.well-known/cycles-jwks.json`) |
 | `EVIDENCE_SERVER_ID` / `EVIDENCE_SIGNING_SIGNER_DID` | Evidence only | (empty) | Backend `cycles-server` + `cycles-events` identity values required for signed evidence; must be byte-identical on both services. |
