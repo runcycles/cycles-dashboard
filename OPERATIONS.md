@@ -167,13 +167,20 @@ by the upstreams themselves pass through unmodified
 ## CORS
 
 **Production (same-origin):** with the reverse-proxy wiring above, the browser
-calls the dashboard's own origin for `/v1/*`. No CORS preflight happens. Nothing
-to configure.
+calls the dashboard's own origin for `/v1/*`, so no CORS preflight happens.
+Admin still checks the `Origin` header that browsers send on writes and nginx
+forwards: set `DASHBOARD_ORIGIN` (passed to admin as `DASHBOARD_CORS_ORIGIN`)
+to the public dashboard origin, e.g. `https://admin.example.com`, or writes
+fail with 403 `Invalid CORS request`.
 
-**Development (cross-origin):** `npm run dev` serves on `:5173` and calls the
-admin plane on `:8080`. The admin plane must allow both `:8080` and `:5173` in
-`DASHBOARD_CORS_ORIGIN` — comma-separated. Setting only `:8080` will 403 the
-preflight for Vite dev.
+**Development (Vite):** `npm run dev` serves on `:5173` and proxies runtime
+paths (`/v1/reservations`, `/v1/evidence`, the signer JWKS) to `:7878` and the
+rest of `/v1` to admin on `:7979`. The proxy rewrites `Host` but forwards the
+browser's `Origin` header, which browsers send on writes (POST, PUT, PATCH,
+DELETE). Admin's CORS filter therefore sees `http://localhost:5173` and rejects
+the write with 403 unless that origin is in `DASHBOARD_CORS_ORIGIN`
+(comma-separated, alongside `:8080` for the bundled dashboard). The runtime has
+no CORS filter and does not read `DASHBOARD_CORS_ORIGIN`.
 
 Example compose override:
 
@@ -183,9 +190,10 @@ cycles-admin:
     - DASHBOARD_CORS_ORIGIN=http://localhost:8080,http://localhost:5173
 ```
 
-**CORS failure signature:** preflight OPTIONS returns 403 (not 200) in the
-browser Network tab. The JavaScript sees a generic TypeError but the real
-diagnosis is the 403 on the preflight. Always check Network before assuming
+**CORS failure signature:** the admin server answers 403 with
+`Invalid CORS request` (through the Vite proxy) or the preflight OPTIONS
+returns 403 (cross-origin) in the browser Network tab. A failed preflight
+surfaces in JavaScript as a generic TypeError; the real diagnosis is the 403. Always check Network before assuming
 the dashboard code is at fault.
 
 ## Admin-server version compatibility
@@ -548,7 +556,7 @@ the landing page. Expand the banner to see the failing endpoint. Usually a
 version-skew issue — admin plane below the minimum version for a new filter
 param or endpoint.
 
-**CORS preflight 403 in dev.** `DASHBOARD_CORS_ORIGIN` on the admin plane
+**CORS 403 on writes in dev.** `DASHBOARD_CORS_ORIGIN` on the admin plane
 does not include `http://localhost:5173`. See [CORS](#cors).
 
 **"The budget-status donut on Overview isn't drawing."** Two cases. (1) The

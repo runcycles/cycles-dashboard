@@ -89,7 +89,6 @@ services:
       CYCLES_METRICS_TENANT_TAG_ENABLED: "false"
       SPRINGDOC_API_DOCS_ENABLED: "false"
       SPRINGDOC_SWAGGER_UI_ENABLED: "false"
-      DASHBOARD_CORS_ORIGIN: ${DASHBOARD_ORIGIN:-https://admin.example.com}
       # Runtime sets expiry on the event and delivery records it creates; keep
       # these equal to the admin and events values.
       EVENT_TTL_DAYS: ${EVENT_TTL_DAYS:-90}
