@@ -31,7 +31,7 @@ services:
 
   dashboard:
     logging: *default-logging
-    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.90
+    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.91
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -146,7 +146,7 @@ services:
 
   cycles-admin:
     logging: *default-logging
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.59
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.60
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true

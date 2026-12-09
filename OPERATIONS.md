@@ -221,7 +221,7 @@ dashboard image does not need to change for an admin-only version bump.
 
 ## Upgrades and rollback
 
-The bundled stack pins runtime `0.1.25.64`, admin `0.1.25.59`, and events
+The bundled stack pins runtime `0.1.25.64`, admin `0.1.25.60`, and events
 `0.1.25.34`.
 
 ### Before starting the new events worker
