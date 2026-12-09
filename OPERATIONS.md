@@ -221,8 +221,8 @@ dashboard image does not need to change for an admin-only version bump.
 
 ## Upgrades and rollback
 
-The bundled stack pins runtime `0.1.25.62`, admin `0.1.25.58`, and events
-`0.1.25.33`.
+The bundled stack pins runtime `0.1.25.64`, admin `0.1.25.59`, and events
+`0.1.25.34`.
 
 ### Before starting the new events worker
 
@@ -248,6 +248,30 @@ with events `.31` or later.
   [terminal-write ACL table](https://github.com/runcycles/cycles-server-events/blob/v0.1.25.33/OPERATIONS.md#redis-acl-for-terminal-delivery-writes),
   and also allow `HEXISTS` on `dispatch:send:members` and `ZSCORE` on
   `dispatch:recovery:staged`, which events `.33` reads.
+
+### From the 0.1.25.89 bundle
+
+Dashboard 0.1.25.89 shipped runtime `0.1.25.62`, admin `0.1.25.58` and events
+`0.1.25.33`. Admin `.59` and events `.34` only silence a Redis client warning.
+The runtime changes behaviour, so check these first:
+
+- **API key scope filters (runtime `.63`).** A key with a `scope_filter` can
+  now act only on subjects inside it; other requests return 403 `FORBIDDEN`.
+  Review key filters (`GET /v1/admin/api-keys`) before upgrading.
+- **Budget-level overage policy (runtime `.64`).** A reservation or event that
+  omits `overage_policy` now follows the budget's `commit_overage_policy`
+  before the tenant default.
+
+See the [runtime 0.1.25.63 and 0.1.25.64 notes](https://github.com/runcycles/cycles-server/blob/v0.1.25.64/CHANGELOG.md).
+No upgrade order is required:
+
+```bash
+set -e
+docker compose -f docker-compose.prod.yml pull cycles-events cycles-admin cycles-server
+docker compose -f docker-compose.prod.yml up -d --wait --no-deps cycles-events cycles-admin cycles-server
+```
+
+Then update the dashboard with the commands under **Dashboard bump** below.
 
 ### From the 0.1.25.87 bundle
 
