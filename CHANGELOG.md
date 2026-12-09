@@ -15,9 +15,10 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
-## [Unreleased]
+## [0.1.25.91] — 2026-12-09
 
-- Compose files no longer set `DASHBOARD_CORS_ORIGIN` on `cycles-server`. The runtime does not read the variable (it configures no CORS allowlist); the dashboard reaches it same-origin through the nginx proxy (production) or the Vite proxy (development). `DASHBOARD_CORS_ORIGIN` on `cycles-admin` is unchanged. No image change.
+- The bundled Compose files and README example pin admin `0.1.25.60` (runtime `0.1.25.64` and events `0.1.25.34` are unchanged). Admin 0.1.25.60 compares API key `scope_filter` entries with the lowercase scope path, so an entry with uppercase letters now matches no budget scope; rewrite such entries in lowercase. Its `scope_prefix` filter matches the scope itself and its descendants only.
+- Budgets: because of that, the Scope prefix box matches whole path segments. `tenant:acme/workspace:eng` shows that scope and everything below it, and a half-typed segment such as `tenant:acme/workspace:en` no longer matches `workspace:eng` or `workspace:engineering`. The box's label now says "(whole segments)", and an empty list with a scope prefix set suggests clearing it and using the Search box, which matches partial names.
 
 ## [0.1.25.90] — 2026-12-09
 

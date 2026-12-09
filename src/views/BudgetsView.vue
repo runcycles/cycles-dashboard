@@ -210,6 +210,23 @@ const search = ref(stringParam(route.query.search))
 // text/numeric inputs.
 const DEBOUNCE_MS = 300
 const debouncedFilterScope = useDebouncedRef(filterScope, DEBOUNCE_MS)
+
+const SCOPE_PREFIX_HINT = 'Whole segments only; use Search for partial names.'
+// Admin 0.1.25.60 made scope_prefix segment-bounded, so an empty list
+// with a scope prefix set is often a half-typed segment. The hint only
+// states the rule, never a result: other filters may be what hides the
+// rows, and during the debounce or a pending request the list still
+// reflects the previous prefix. It points at Search; Search
+// ANDs with scope_prefix on the server, so the prefix must be cleared.
+const emptyHint = computed(() => {
+  // The over-limit / has-debt views hide the Scope prefix and Search
+  // boxes, so don't point at controls the operator can't see.
+  if (filterScope.value && !isCrossTenantFilter.value) {
+    return 'Scope prefix matches whole path segments; for a partial name, clear Scope prefix and use Search.'
+  }
+  if (!selectedTenant.value) return 'Select a tenant to view budgets'
+  return undefined
+})
 const debouncedFilterUtilMin = useDebouncedRef(filterUtilMin, DEBOUNCE_MS)
 const debouncedFilterUtilMax = useDebouncedRef(filterUtilMax, DEBOUNCE_MS)
 const debouncedSearch = useDebouncedRef(search, DEBOUNCE_MS)
@@ -994,8 +1011,13 @@ function rowTenantId(b: BudgetLedger): string {
             </select>
           </div>
           <div>
-            <label for="budget-scope" class="form-label">Scope prefix</label>
-            <input id="budget-scope" v-model="filterScope" placeholder="tenant:acme" class="border border-gray-300 rounded px-2 py-1.5 text-sm" />
+            <label for="budget-scope" class="form-label">Scope prefix <span class="font-normal muted-sm">(whole segments)</span></label>
+            <!-- Admin 0.1.25.60+: scope_prefix matches whole path segments
+                 (the scope itself and its descendants), so a half-typed
+                 segment such as `tenant:ac` doesn't match `tenant:acme`.
+                 Partial names belong in Search (substring match). -->
+            <input id="budget-scope" v-model="filterScope" placeholder="tenant:acme/workspace:eng" :title="SCOPE_PREFIX_HINT" aria-describedby="budget-scope-hint" class="border border-gray-300 rounded px-2 py-1.5 text-sm" />
+            <span id="budget-scope-hint" class="sr-only">{{ SCOPE_PREFIX_HINT }}</span>
           </div>
           <div>
             <label for="budget-search" class="form-label">Search</label>
@@ -1166,7 +1188,7 @@ function rowTenantId(b: BudgetLedger): string {
           <LoadingSkeleton />
         </div>
         <div v-else-if="sortedBudgets.length === 0" class="responsive-table-state">
-          <EmptyState message="No budgets found" :hint="!selectedTenant ? 'Select a tenant to view budgets' : undefined" />
+          <EmptyState message="No budgets found" :hint="emptyHint" />
         </div>
       </div>
 

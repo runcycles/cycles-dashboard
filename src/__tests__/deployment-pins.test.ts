@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 const EXPECTED = {
   'cycles-server': '0.1.25.64',
-  'cycles-server-admin': '0.1.25.59',
+  'cycles-server-admin': '0.1.25.60',
   'cycles-server-events': '0.1.25.34',
 } as const
 
@@ -15,11 +15,11 @@ function source(path: string): string {
 describe('published server deployment pins', () => {
   it('pins the patch dashboard image in production Compose and the README example', () => {
     for (const file of ['docker-compose.prod.yml', 'README.md']) {
-      expect(source(file)).toContain('ghcr.io/runcycles/cycles-dashboard:0.1.25.90')
+      expect(source(file)).toContain('ghcr.io/runcycles/cycles-dashboard:0.1.25.91')
       expect(source(file)).not.toMatch(/ghcr\.io\/runcycles\/cycles-dashboard:(?:latest|main)\b/)
     }
-    expect(JSON.parse(source('package.json')).version).toBe('0.1.25.90')
-    expect(JSON.parse(source('package-lock.json')).version).toBe('0.1.25.90')
+    expect(JSON.parse(source('package.json')).version).toBe('0.1.25.91')
+    expect(JSON.parse(source('package-lock.json')).version).toBe('0.1.25.91')
   })
 
   it.each(['docker-compose.yml', 'docker-compose.prod.yml', 'README.md'])(
@@ -35,7 +35,7 @@ describe('published server deployment pins', () => {
 
   it('documents the rollout-sensitive events upgrade and ordered fleet rollout', () => {
     const operations = source('OPERATIONS.md')
-    expect(operations).toContain('runtime `0.1.25.64`, admin `0.1.25.59`')
+    expect(operations).toContain('runtime `0.1.25.64`, admin `0.1.25.60`')
     expect(operations).toContain('`evidence:processing`')
     const readers = operations.indexOf('up -d --wait --no-deps cycles-server cycles-events')
     const stopAdmin = operations.indexOf('stop cycles-admin', readers)

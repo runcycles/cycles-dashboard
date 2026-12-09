@@ -384,7 +384,7 @@ services:
       - cycles
 
   dashboard:
-    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.90
+    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.91
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/"]
@@ -406,7 +406,7 @@ services:
       - cycles
 
   cycles-admin:
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.59
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.60
     restart: unless-stopped
     environment:
       REDIS_HOST: redis
