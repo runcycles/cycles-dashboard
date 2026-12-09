@@ -19,6 +19,11 @@ UX work that does not advance spec alignment.
 
 - Compose files no longer set `DASHBOARD_CORS_ORIGIN` on `cycles-server`. The runtime does not read the variable (it configures no CORS allowlist); the dashboard reaches it same-origin through the nginx proxy (production) or the Vite proxy (development). `DASHBOARD_CORS_ORIGIN` on `cycles-admin` is unchanged. No image change.
 
+## [0.1.25.90] — 2026-12-09
+
+- The bundled Compose files and README example pin runtime `0.1.25.64`, admin `0.1.25.59` and events `0.1.25.34`. The runtime now enforces API key `scope_filter` and honours budget-level `commit_overage_policy`; see [OPERATIONS.md](OPERATIONS.md#from-the-012589-bundle) before upgrading.
+- Compose: Redis restarts with the rest of the stack (#431), and the runtime no longer gets the unused `DASHBOARD_CORS_ORIGIN` (#432).
+
 ## [0.1.25.89] — 2026-12-06
 
 - Production Compose now passes `EVENT_TTL_DAYS` and `DELIVERY_TTL_DAYS` to the runtime as well as admin and events. The runtime sets expiry on the event and delivery records it creates, so custom retention values previously did not apply to them; they used the 90- and 14-day defaults. The README production example now passes both settings to all three services. Deployments that keep the defaults are unaffected. Redeploying does not change the expiry of records that already exist.
