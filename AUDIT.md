@@ -1,5 +1,11 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-12-27 — glob, minimatch, parse5 and semver security updates (no version bump)
+
+The `package.json` overrides pinned glob 14.0.2 and minimatch 11.0.1, which later advisories cover. They now select glob 14.0.6 (GHSA-c6wh-w8c3-cv3g, GHSA-qxr8-q827-836c) and minimatch 11.0.10 (GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-3924-r96c-gp9w). The lockfile also moves parse5 to 8.1.1 (GHSA-wp8c-jm64-5g84) and semver to 7.8.6 (GHSA-rfgr-cjwv-66j6).
+
+Development dependencies only; source, published runtime dependencies and YAML protocol behavior are unchanged. `npm audit` reports 0 vulnerabilities.
+
 ## 2026-12-09 — v0.1.25.91: admin 0.1.25.60 and segment-bounded scope prefix
 
 Admin 0.1.25.60 (cycles-server-admin #279) made `scope_prefix` on `GET /v1/admin/budgets` match the scope itself and its descendants, as governance spec 0.1.25.46 defines, instead of any string prefix; it also lowercases the prefix and compares API key `scope_filter` entries with the lowercase scope path. The Budgets view sends the Scope prefix box as `scope_prefix` on every debounced keystroke, so typing `tenant:acme/workspace:en` on the way to `workspace:eng` no longer matches `workspace:eng` or `workspace:engineering` and usually shows an empty list. Switching the box to `search` was rejected: the view already has a separate Search box (substring over tenant_id and scope), and the bulk-action filter mirrors `scope_prefix` exactly, so keeping the box a true prefix keeps the list preview and a bulk action selecting the same rows.
