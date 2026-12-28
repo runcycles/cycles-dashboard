@@ -15,6 +15,12 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
+## [Unreleased]
+
+Deployment files only; no image change.
+
+- The bundled Compose files and README example pin runtime `0.1.25.65`, admin `0.1.25.61` and events `0.1.25.35`, which update Spring Boot to 4.0.11. In admin 0.1.25.61, a bare `*` entry in an API key's `scope_filter` matches nothing, so keys that relied on it get 403 on some policy, budget and balance requests; see [OPERATIONS.md](OPERATIONS.md#from-the-012591-bundle) before upgrading.
+
 ## [0.1.25.91] — 2026-12-09
 
 - The bundled Compose files and README example pin admin `0.1.25.60` (runtime `0.1.25.64` and events `0.1.25.34` are unchanged). Admin 0.1.25.60 compares API key `scope_filter` entries with the lowercase scope path, so an entry with uppercase letters now matches no budget scope; rewrite such entries in lowercase. Its `scope_prefix` filter matches the scope itself and its descendants only.
