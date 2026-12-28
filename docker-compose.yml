@@ -31,9 +31,8 @@ services:
     logging: *default-logging
     # Runtime-plane server. Independent release cadence from dashboard +
     # cycles-server-admin — keep in sync with docker-compose.prod.yml.
-    # .62 is the latest published runtime release: it includes the complete
-    # reservation/evidence surface plus replay, pagination, Redis recovery,
-    # scheduled-maintenance, permission, and observability hardening.
+    # Pinned to a reviewed published release. deployment-pins.test.ts asserts
+    # this version, and AUDIT.md "Baseline requirements" lists what it adds.
     image: ghcr.io/runcycles/cycles-server:0.1.25.65
     restart: unless-stopped
     ports:

@@ -63,9 +63,9 @@ services:
   cycles-server:
     logging: *default-logging
     # Runtime-plane server. Release cadence is independent of dashboard +
-    # cycles-server-admin. .62 is the latest published runtime release and
-    # rolls up reservation/evidence, replay, pagination, Redis recovery,
-    # scheduled-maintenance, permission, and observability hardening.
+    # cycles-server-admin. Pinned to a reviewed published release:
+    # deployment-pins.test.ts asserts this version, and AUDIT.md "Baseline
+    # requirements" lists what it adds.
     image: ghcr.io/runcycles/cycles-server:0.1.25.65
     restart: unless-stopped
     security_opt:

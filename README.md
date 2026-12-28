@@ -432,9 +432,8 @@ services:
       - cycles
 
   # Runtime plane — serves /v1/reservations, /v1/evidence, and the signer
-  # JWKS the dashboard's Reservations + Evidence views consume. The .58 pin
-  # includes the reservation/evidence surface plus current replay, pagination,
-  # recovery, and observability hardening. Older versions degrade gracefully
+  # JWKS the dashboard's Reservations + Evidence views consume. The pinned
+  # version supports all of them. Older versions degrade gracefully
   # (fields omitted, no links). Evidence signing
   # is not enabled by the default compose file; use docker-compose.override.yml
   # for the local demo identity, or set the CyclesEvidence env vars on both
