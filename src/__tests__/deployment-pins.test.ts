@@ -3,9 +3,9 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const EXPECTED = {
-  'cycles-server': '0.1.25.64',
-  'cycles-server-admin': '0.1.25.60',
-  'cycles-server-events': '0.1.25.34',
+  'cycles-server': '0.1.25.65',
+  'cycles-server-admin': '0.1.25.61',
+  'cycles-server-events': '0.1.25.35',
 } as const
 
 function source(path: string): string {
@@ -35,7 +35,7 @@ describe('published server deployment pins', () => {
 
   it('documents the rollout-sensitive events upgrade and ordered fleet rollout', () => {
     const operations = source('OPERATIONS.md')
-    expect(operations).toContain('runtime `0.1.25.64`, admin `0.1.25.60`')
+    expect(operations).toContain('runtime `0.1.25.65`, admin `0.1.25.61`')
     expect(operations).toContain('`evidence:processing`')
     const readers = operations.indexOf('up -d --wait --no-deps cycles-server cycles-events')
     const stopAdmin = operations.indexOf('stop cycles-admin', readers)

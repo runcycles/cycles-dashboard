@@ -406,7 +406,7 @@ services:
       - cycles
 
   cycles-admin:
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.60
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.61
     restart: unless-stopped
     environment:
       REDIS_HOST: redis
@@ -432,15 +432,14 @@ services:
       - cycles
 
   # Runtime plane — serves /v1/reservations, /v1/evidence, and the signer
-  # JWKS the dashboard's Reservations + Evidence views consume. The .58 pin
-  # includes the reservation/evidence surface plus current replay, pagination,
-  # recovery, and observability hardening. Older versions degrade gracefully
+  # JWKS the dashboard's Reservations + Evidence views consume. The pinned
+  # version supports all of them. Older versions degrade gracefully
   # (fields omitted, no links). Evidence signing
   # is not enabled by the default compose file; use docker-compose.override.yml
   # for the local demo identity, or set the CyclesEvidence env vars on both
   # cycles-server and cycles-events in your deployment.
   cycles-server:
-    image: ghcr.io/runcycles/cycles-server:0.1.25.64
+    image: ghcr.io/runcycles/cycles-server:0.1.25.65
     restart: unless-stopped
     environment:
       REDIS_HOST: redis
@@ -469,7 +468,7 @@ services:
   # .24+ must first drain evidence:processing with the old workers; see
   # OPERATIONS.md. .25 also enforces the private-network SSRF baseline.
   cycles-events:
-    image: ghcr.io/runcycles/cycles-server-events:0.1.25.34
+    image: ghcr.io/runcycles/cycles-server-events:0.1.25.35
     restart: unless-stopped
     environment:
       REDIS_HOST: redis
