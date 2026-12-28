@@ -1,5 +1,9 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-12-28 — Bundled admin pin: 0.1.25.62 (no version bump)
+
+The Compose files, the README example, OPERATIONS and `deployment-pins.test.ts` move from admin 0.1.25.61 to 0.1.25.62, published today. It makes `GET /v1/events` apply the API key's `scope_filter`; OPERATIONS lists that check for filtered keys. The dashboard reads events through the admin API, which is unchanged. No dashboard source, published image or YAML protocol change.
+
 ## 2026-12-28 — Bundled backend pins: runtime 0.1.25.65, admin 0.1.25.61, events 0.1.25.35 (no version bump)
 
 The Compose files, the README example and OPERATIONS pin the images published today, and `deployment-pins.test.ts` asserts them. All three carry Spring Boot 4.0.11. Admin 0.1.25.61 also makes a bare `*` in an API key's `scope_filter` match nothing and stops naming the refused scope in `scope_filter` 403 responses; OPERATIONS has a new "From the 0.1.25.91 bundle" section with that check. The baseline table below and three pin comments that still named earlier releases are corrected. No dashboard source, published image or YAML protocol change.

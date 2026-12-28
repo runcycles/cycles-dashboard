@@ -221,7 +221,7 @@ dashboard image does not need to change for an admin-only version bump.
 
 ## Upgrades and rollback
 
-The bundled stack pins runtime `0.1.25.65`, admin `0.1.25.61`, and events
+The bundled stack pins runtime `0.1.25.65`, admin `0.1.25.62`, and events
 `0.1.25.35`.
 
 ### Before starting the new events worker
@@ -252,16 +252,20 @@ with events `.31` or later.
 ### From the 0.1.25.91 bundle
 
 Dashboard 0.1.25.91 shipped runtime `0.1.25.64`, admin `0.1.25.60` and events
-`0.1.25.34`. All three new images update Spring Boot. Admin `.61` also changes
-behaviour, so check this first:
+`0.1.25.34`. All three new images update Spring Boot. Admin `.61` and `.62` also
+change behaviour, so check these first:
 
 - **Bare `*` scope filters (admin `.61`).** A `*` entry in an API key's
   `scope_filter` now matches nothing. Keys that relied on it get 403
   `FORBIDDEN` on some policy, budget and balance requests. Review key filters
   (`GET /v1/admin/api-keys`) and use an entry that names a segment of the
   scope, such as `tenant:acme`.
+- **Filtered keys that read events (admin `.62`).** `GET /v1/events` now applies
+  the key's `scope_filter`. Such a key no longer sees events outside its filter,
+  or events without a scope, including all `tenant.*` events. Use a key with an
+  empty `scope_filter` for integrations that need them.
 
-See the [admin 0.1.25.61 notes](https://github.com/runcycles/cycles-server-admin/blob/v0.1.25.61/CHANGELOG.md).
+See the [admin 0.1.25.61 and 0.1.25.62 notes](https://github.com/runcycles/cycles-server-admin/blob/v0.1.25.62/CHANGELOG.md).
 No upgrade order is required:
 
 ```bash
@@ -275,7 +279,7 @@ docker compose -f docker-compose.prod.yml up -d --wait --no-deps cycles-events c
 Dashboard 0.1.25.89 shipped runtime `0.1.25.62`, admin `0.1.25.58` and events
 `0.1.25.33`. Admin `.59` and events `.34` only silence a Redis client warning.
 The runtime changes behaviour, so check these first, together with the admin
-`.61` check [above](#from-the-012591-bundle):
+`.61` and `.62` checks [above](#from-the-012591-bundle):
 
 - **API key scope filters (runtime `.63`).** A key with a `scope_filter` can
   now act only on subjects inside it; other requests return 403 `FORBIDDEN`.
