@@ -1,8 +1,8 @@
 # Build stage
 # Base image pinned to minor version to prevent silent supply-chain drift
 # between builds. Bump deliberately when upgrading Node / Alpine.
-# Node >=20.19 is required by vite 8 / rolldown (engines field).
-FROM node:20.20-alpine AS build
+# Keep within the engines range in package.json (jsdom has the strictest one).
+FROM node:24.24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
