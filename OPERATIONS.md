@@ -222,7 +222,9 @@ dashboard image does not need to change for an admin-only version bump.
 ## Upgrades and rollback
 
 The bundled stack pins runtime `0.1.25.65`, admin `0.1.25.63`, and events
-`0.1.25.35`.
+`0.1.25.35`. The commands below pull whatever your `docker-compose.prod.yml`
+pins, so first set its image pins to these versions, or take the new file and
+reapply your changes.
 
 ### Before starting the new events worker
 
@@ -263,7 +265,11 @@ Dashboard 0.1.25.91 shipped runtime `0.1.25.64`, admin `0.1.25.60` and events
 - **Filtered keys that read events (admin `.62`).** `GET /v1/events` now applies
   the key's `scope_filter`. Such a key no longer sees events outside its filter,
   or events without a scope, including all `tenant.*` events. Use a key with an
-  empty `scope_filter` for integrations that need them.
+  empty `scope_filter` for integrations that need them. A filter entry with
+  uppercase letters matches no event. In a busy tenant, a filtered query without
+  `correlation_id` can now return 400 `LIMIT_EXCEEDED`, because left-out events
+  count towards the 5,000-event scan limit; use a smaller `limit` or a narrower
+  `from`/`to`.
 - **Filtered keys that use webhooks (admin `.63`).** On `/v1/webhooks`, a key
   with a `scope_filter` can create and use only a subscription whose own
   `scope_filter` stays within the key's filter. It gets 403 `FORBIDDEN` for any
@@ -281,6 +287,8 @@ set -e
 docker compose -f docker-compose.prod.yml pull cycles-events cycles-admin cycles-server
 docker compose -f docker-compose.prod.yml up -d --wait --no-deps cycles-events cycles-admin cycles-server
 ```
+
+Then update the dashboard with the commands under **Dashboard bump** below.
 
 ### From the 0.1.25.89 bundle
 

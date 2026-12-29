@@ -15,13 +15,13 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
-## [Unreleased]
+## [0.1.25.92] — 2026-12-29
 
-Deployment and build files only; the dashboard itself is unchanged.
-
-- The image is now built with Node 24 instead of Node 20, which reached end of life on 2026-04-30. The files it serves are identical. Building from source now needs Node 22.22.2 or later, 24.15 or later, or 26.
+No dashboard features change, and the admin and runtime minimums stay the same.
 
 - The bundled Compose files and README example pin runtime `0.1.25.65`, admin `0.1.25.63` and events `0.1.25.35`, which update Spring Boot to 4.0.11. In admin 0.1.25.61, a bare `*` entry in an API key's `scope_filter` matches nothing, so keys that relied on it get 403 on some policy, budget and balance requests. In admin 0.1.25.62, `GET /v1/events` applies the filter, so a filtered key no longer sees events outside it or events without a scope. In admin 0.1.25.63, the tenant webhook endpoints apply it too: a filtered key gets 403 for a subscription that reaches beyond its filter, and existing subscriptions keep delivering. See [OPERATIONS.md](OPERATIONS.md#from-the-012591-bundle) before upgrading.
+- The image is now built with Node 24 instead of Node 20, which reached end of life on 2026-04-30. That change does not alter the files it serves. Building from source now needs Node 22.22.2 or a later 22 release, 24.15 or a later 24 release, or 26 and up.
+- The dashboard now uses Vue 3.5.47, Vue Router 5.7.7 and vue-echarts 8.4.0.
 
 ## [0.1.25.91] — 2026-12-09
 

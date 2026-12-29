@@ -1,5 +1,9 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-12-29 — v0.1.25.92: bundled backend updates and Node 24 build
+
+Releases the changes recorded below since v0.1.25.91: runtime 0.1.25.65, admin 0.1.25.63 and events 0.1.25.35 in the Compose files and README example, and the Node 24 build. The image also picks up three shipped dependency updates that had no entry here: vue 3.5.47 (#438), vue-echarts 8.4.0 (#443) and vue-router 5.7.7 (#445). The CHANGELOG lists them, because its unreleased text called the dashboard unchanged, which was true of the application source only. The "From the 0.1.25.91 bundle" section in OPERATIONS now ends with the dashboard update step. `deployment-pins.test.ts` asserts the new version. No dashboard source or YAML protocol change; the admin and runtime minimums are unchanged.
+
 ## 2026-12-29 — Bundled admin pin: 0.1.25.63 (no version bump)
 
 The Compose files, the README example, OPERATIONS and `deployment-pins.test.ts` move from admin 0.1.25.62 to 0.1.25.63, published today. It makes the tenant webhook endpoints (`/v1/webhooks`) apply the API key's `scope_filter`; OPERATIONS lists that check for filtered keys. The dashboard manages webhooks through the admin endpoints, which are unchanged. The baseline table below, which still named 0.1.25.61, is updated too. No dashboard source, published image or YAML protocol change.
@@ -135,7 +139,7 @@ Consolidates PRs #359, #357, #356, #358, #355, and #362: Vue Router 5.4.0, Vue T
 
 Consolidates Dependabot PRs #350 and #349: globals 17.13.0 and undici 7.30.0. Application code and API behavior are unchanged. The existing Node 20/22 lint, typecheck, build, test coverage (95% line minimum), and security checks must pass on the combined commit before merge. Local lint, typecheck, build, and tests pass with 98.21% line coverage.
 
-**Current release:** v0.1.25.91 (2026-12-09)
+**Current release:** v0.1.25.92 (2026-12-29)
 
 ## Baseline requirements
 
