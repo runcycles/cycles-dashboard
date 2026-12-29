@@ -406,7 +406,7 @@ services:
       - cycles
 
   cycles-admin:
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.62
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.63
     restart: unless-stopped
     environment:
       REDIS_HOST: redis

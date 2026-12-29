@@ -221,7 +221,7 @@ dashboard image does not need to change for an admin-only version bump.
 
 ## Upgrades and rollback
 
-The bundled stack pins runtime `0.1.25.65`, admin `0.1.25.62`, and events
+The bundled stack pins runtime `0.1.25.65`, admin `0.1.25.63`, and events
 `0.1.25.35`.
 
 ### Before starting the new events worker
@@ -252,8 +252,8 @@ with events `.31` or later.
 ### From the 0.1.25.91 bundle
 
 Dashboard 0.1.25.91 shipped runtime `0.1.25.64`, admin `0.1.25.60` and events
-`0.1.25.34`. All three new images update Spring Boot. Admin `.61` and `.62` also
-change behaviour, so check these first:
+`0.1.25.34`. All three new images update Spring Boot. Admin `.61`, `.62` and
+`.63` also change behaviour, so check these first:
 
 - **Bare `*` scope filters (admin `.61`).** A `*` entry in an API key's
   `scope_filter` now matches nothing. Keys that relied on it get 403
@@ -264,8 +264,16 @@ change behaviour, so check these first:
   the key's `scope_filter`. Such a key no longer sees events outside its filter,
   or events without a scope, including all `tenant.*` events. Use a key with an
   empty `scope_filter` for integrations that need them.
+- **Filtered keys that use webhooks (admin `.63`).** On `/v1/webhooks`, a key
+  with a `scope_filter` can create and use only a subscription whose own
+  `scope_filter` stays within the key's filter. It gets 403 `FORBIDDEN` for any
+  other subscription of its tenant, including one without a `scope_filter`, and
+  the list leaves those out. Existing subscriptions keep delivering. If tenants
+  use filtered keys, select **Show disabled** on the Webhooks page, export the
+  list to CSV and check its `scope_filter` column for tenant subscriptions where
+  the value is missing or too wide.
 
-See the [admin 0.1.25.61 and 0.1.25.62 notes](https://github.com/runcycles/cycles-server-admin/blob/v0.1.25.62/CHANGELOG.md).
+See the [admin 0.1.25.61 to 0.1.25.63 notes](https://github.com/runcycles/cycles-server-admin/blob/v0.1.25.63/CHANGELOG.md).
 No upgrade order is required:
 
 ```bash
@@ -279,7 +287,7 @@ docker compose -f docker-compose.prod.yml up -d --wait --no-deps cycles-events c
 Dashboard 0.1.25.89 shipped runtime `0.1.25.62`, admin `0.1.25.58` and events
 `0.1.25.33`. Admin `.59` and events `.34` only silence a Redis client warning.
 The runtime changes behaviour, so check these first, together with the admin
-`.61` and `.62` checks [above](#from-the-012591-bundle):
+`.61` to `.63` checks [above](#from-the-012591-bundle):
 
 - **API key scope filters (runtime `.63`).** A key with a `scope_filter` can
   now act only on subjects inside it; other requests return 403 `FORBIDDEN`.

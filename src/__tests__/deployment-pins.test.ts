@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 const EXPECTED = {
   'cycles-server': '0.1.25.65',
-  'cycles-server-admin': '0.1.25.62',
+  'cycles-server-admin': '0.1.25.63',
   'cycles-server-events': '0.1.25.35',
 } as const
 
@@ -35,7 +35,7 @@ describe('published server deployment pins', () => {
 
   it('documents the rollout-sensitive events upgrade and ordered fleet rollout', () => {
     const operations = source('OPERATIONS.md')
-    expect(operations).toContain('runtime `0.1.25.65`, admin `0.1.25.62`')
+    expect(operations).toContain('runtime `0.1.25.65`, admin `0.1.25.63`')
     expect(operations).toContain('`evidence:processing`')
     const readers = operations.indexOf('up -d --wait --no-deps cycles-server cycles-events')
     const stopAdmin = operations.indexOf('stop cycles-admin', readers)
