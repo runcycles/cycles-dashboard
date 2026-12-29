@@ -13,4 +13,5 @@ jobs:
   ci:
     uses: runcycles/.github/.github/workflows/ci-typescript.yml@fe706b6b32df6fd5239b725155648310555ddfcd # main
     with:
+      node-versions: '[22, 24]'
       run-lint: true

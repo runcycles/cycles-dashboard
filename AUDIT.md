@@ -1,5 +1,11 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-12-29 — Node 24 build, Node 20 dropped, jsdom 31 (no version bump)
+
+Node 20 reached end of life on 2026-04-30, and every jsdom release from 30.0.0 needs Node `^22.22.2 || ^24.15.0 || >=26.0.0`, so jsdom was held at 29. The Docker build stage moves from `node:20.20-alpine` to `node:24.24-alpine`, the nightly end-to-end workflow to Node 24, and CI from Node 20 and 22 to Node 22 and 24. `engines.node` now states the jsdom range, the strictest in the tree. jsdom moves from 29.1.1 to 31.3.0; it is used by the unit tests only.
+
+**Checks.** Typecheck, lint, build and all 1573 tests pass on Node 22.24.0 and 24.24.0 with unchanged coverage (95.87% statements, 90.05% branches, 96.52% functions, 98.34% lines). Images built from `main` on Node 20 and from this change on Node 24 hold the same 53 files under the web root and nginx configuration, with equal SHA-256 sums. No dashboard source or YAML protocol change.
+
 ## 2026-12-28 — Bundled admin pin: 0.1.25.62 (no version bump)
 
 The Compose files, the README example, OPERATIONS and `deployment-pins.test.ts` move from admin 0.1.25.61 to 0.1.25.62, published today. It makes `GET /v1/events` apply the API key's `scope_filter`; OPERATIONS lists that check for filtered keys. The dashboard reads events through the admin API, which is unchanged. No dashboard source, published image or YAML protocol change.

@@ -318,11 +318,11 @@ Both layers are wired into `.github/workflows/e2e.yml` — runs nightly and on P
 
 ## Docker
 
-Multi-stage build: Node 20 for `npm run build`, then nginx:alpine to serve.
+Multi-stage build: Node 24 for `npm run build`, then nginx:alpine to serve.
 
 ```dockerfile
 # Build
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
