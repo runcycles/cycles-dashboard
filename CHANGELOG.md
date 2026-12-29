@@ -19,7 +19,7 @@ UX work that does not advance spec alignment.
 
 Deployment files only; no image change.
 
-- The bundled Compose files and README example pin runtime `0.1.25.65`, admin `0.1.25.61` and events `0.1.25.35`, which update Spring Boot to 4.0.11. In admin 0.1.25.61, a bare `*` entry in an API key's `scope_filter` matches nothing, so keys that relied on it get 403 on some policy, budget and balance requests; see [OPERATIONS.md](OPERATIONS.md#from-the-012591-bundle) before upgrading.
+- The bundled Compose files and README example pin runtime `0.1.25.65`, admin `0.1.25.62` and events `0.1.25.35`, which update Spring Boot to 4.0.11. In admin 0.1.25.61, a bare `*` entry in an API key's `scope_filter` matches nothing, so keys that relied on it get 403 on some policy, budget and balance requests. In admin 0.1.25.62, `GET /v1/events` applies the filter, so a filtered key no longer sees events outside it or events without a scope. See [OPERATIONS.md](OPERATIONS.md#from-the-012591-bundle) before upgrading.
 
 ## [0.1.25.91] — 2026-12-09
 
