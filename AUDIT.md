@@ -1,5 +1,11 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-12-30 — minimatch security update (no version bump)
+
+minimatch moves from 11.0.10 to 11.0.31, which fixes GHSA-p9q2-3w37-w9wr (CVE-2026-162207, medium): some patterns take excessive CPU time to compile. The lockfile also moves its dependencies brace-expansion to 5.1.6 and `@isaacs/nonrecursive-glob-match` to 1.1.14. Dependabot could not make this update, because the `package.json` override pinned exactly 11.0.10. The override is now `^11.0.25`, the first fixed release or any later 11.x, so later fixes need only a lockfile change.
+
+Development dependencies only (ESLint, typescript-eslint and `@vue/test-utils`); source, published runtime dependencies and YAML protocol behavior are unchanged. Lint, build and all 1573 tests pass with unchanged coverage, and `npm audit` reports 0 vulnerabilities.
+
 ## 2026-12-30 — v0.1.25.93: bundled backends with the Jackson security update
 
 The Compose files, the README example, OPERATIONS and `deployment-pins.test.ts` move to runtime 0.1.25.66, admin 0.1.25.64 and events 0.1.25.36, published today. They update Jackson to 2.21.10 / 3.1.10, which fixes CVE-2026-142547, and change nothing else at runtime. The public Actuator probes of the runtime and admin servers parse a request body, so where they are reachable no key is needed. The dashboard does not forward `/actuator`, and the API routes tested below reject requests without a valid key before reading their JSON. OPERATIONS and the CHANGELOG say so and recommend upgrading soon. The dashboard application and its dependencies are unchanged apart from the version number, and so are the admin and runtime minimums. No YAML protocol change.
