@@ -221,8 +221,8 @@ dashboard image does not need to change for an admin-only version bump.
 
 ## Upgrades and rollback
 
-The bundled stack pins runtime `0.1.25.65`, admin `0.1.25.63`, and events
-`0.1.25.35`. The commands below pull whatever your `docker-compose.prod.yml`
+The bundled stack pins runtime `0.1.25.66`, admin `0.1.25.64`, and events
+`0.1.25.36`. The commands below pull whatever your `docker-compose.prod.yml`
 pins, so first set its image pins to these versions, or take the new file and
 reapply your changes.
 
@@ -251,10 +251,29 @@ with events `.31` or later.
   and also allow `HEXISTS` on `dispatch:send:members` and `ZSCORE` on
   `dispatch:recovery:staged`, which events `.33` reads.
 
+### From the 0.1.25.92 bundle
+
+Dashboard 0.1.25.92 shipped runtime `0.1.25.65`, admin `0.1.25.63` and events
+`0.1.25.35`. The three new images only update Jackson, which fixes
+CVE-2026-142547: crafted JSON could use excessive CPU. Upgrade soon. In this
+bundle, requests without a valid key are rejected before their JSON is read, and
+the dashboard does not forward `/actuator`. If you also expose the runtime or admin server another
+way, no key is needed there: their public liveness and readiness probes parse a
+request body, so block `/actuator` until you upgrade. This update needs no extra
+checks or upgrade order:
+
+```bash
+set -e
+docker compose -f docker-compose.prod.yml pull cycles-events cycles-admin cycles-server
+docker compose -f docker-compose.prod.yml up -d --wait --no-deps cycles-events cycles-admin cycles-server
+```
+
+Then update the dashboard with the commands under **Dashboard bump** below.
+
 ### From the 0.1.25.91 bundle
 
 Dashboard 0.1.25.91 shipped runtime `0.1.25.64`, admin `0.1.25.60` and events
-`0.1.25.34`. All three new images update Spring Boot. Admin `.61`, `.62` and
+`0.1.25.34`. All three new images update Spring Boot and Jackson. Admin `.61`, `.62` and
 `.63` also change behaviour, so check these first:
 
 - **Bare `*` scope filters (admin `.61`).** A `*` entry in an API key's

@@ -15,6 +15,12 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
+## [0.1.25.93] — 2026-12-30
+
+No dashboard changes, and the admin and runtime minimums stay the same.
+
+- **Security:** the bundled Compose files and README example pin runtime `0.1.25.66`, admin `0.1.25.64` and events `0.1.25.36`, which update Jackson to 2.21.10 and 3.1.10. This fixes CVE-2026-142547: crafted JSON could use excessive CPU. Upgrade soon, above all if you expose the runtime or admin server outside this bundle: their public health probes also parse a request body, so no key is needed there. [Upgrade instructions](OPERATIONS.md#from-the-012592-bundle)
+
 ## [0.1.25.92] — 2026-12-29
 
 No dashboard features change, and the admin and runtime minimums stay the same.
