@@ -3,9 +3,9 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const EXPECTED = {
-  'cycles-server': '0.1.25.65',
-  'cycles-server-admin': '0.1.25.63',
-  'cycles-server-events': '0.1.25.35',
+  'cycles-server': '0.1.25.66',
+  'cycles-server-admin': '0.1.25.64',
+  'cycles-server-events': '0.1.25.36',
 } as const
 
 function source(path: string): string {
@@ -15,11 +15,11 @@ function source(path: string): string {
 describe('published server deployment pins', () => {
   it('pins the patch dashboard image in production Compose and the README example', () => {
     for (const file of ['docker-compose.prod.yml', 'README.md']) {
-      expect(source(file)).toContain('ghcr.io/runcycles/cycles-dashboard:0.1.25.92')
+      expect(source(file)).toContain('ghcr.io/runcycles/cycles-dashboard:0.1.25.93')
       expect(source(file)).not.toMatch(/ghcr\.io\/runcycles\/cycles-dashboard:(?:latest|main)\b/)
     }
-    expect(JSON.parse(source('package.json')).version).toBe('0.1.25.92')
-    expect(JSON.parse(source('package-lock.json')).version).toBe('0.1.25.92')
+    expect(JSON.parse(source('package.json')).version).toBe('0.1.25.93')
+    expect(JSON.parse(source('package-lock.json')).version).toBe('0.1.25.93')
   })
 
   it.each(['docker-compose.yml', 'docker-compose.prod.yml', 'README.md'])(
@@ -35,7 +35,7 @@ describe('published server deployment pins', () => {
 
   it('documents the rollout-sensitive events upgrade and ordered fleet rollout', () => {
     const operations = source('OPERATIONS.md')
-    expect(operations).toContain('runtime `0.1.25.65`, admin `0.1.25.63`')
+    expect(operations).toContain('runtime `0.1.25.66`, admin `0.1.25.64`')
     expect(operations).toContain('`evidence:processing`')
     const readers = operations.indexOf('up -d --wait --no-deps cycles-server cycles-events')
     const stopAdmin = operations.indexOf('stop cycles-admin', readers)
