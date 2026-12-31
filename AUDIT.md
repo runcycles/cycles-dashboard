@@ -1,5 +1,13 @@
 # Cycles Admin Dashboard — Audit
 
+## 2026-12-31 — glob security update, override removed (no version bump)
+
+glob moves from 14.0.6 to 15.0.20, which fixes GHSA-hp5p-9wvv-f553 (CVE-2026-162277), GHSA-c2rc-mfgr-7g6v (CVE-2026-162274) and GHSA-ph72-6qx5-m2gq (CVE-2026-162270), all medium, and GHSA-w4g8-mp59-hhc3 (CVE-2026-162268), low. In all four, some patterns or paths make glob skip its ignore rules or apply them wrongly.
+
+Dependabot could not make this update, because the `package.json` override pinned exactly 14.0.6. The override is removed instead of raised: only js-beautify, a dependency of `@vue/test-utils`, uses glob, and js-beautify 2.1.0 now asks for `^15.0.8` itself. The lockfile moves js-beautify from 2.0.3 to 2.1.0, with editorconfig 4.0.3, commander 15.1.0, `@one-ini/wasm` 0.2.3 and path-scurry 4.1.8; it adds verkit 0.5.0 and drops minipass. When regenerating the lockfile, use a Node version that `engines` allows: with an older one, npm keeps js-beautify 2.0.3 and installs glob 13, which is vulnerable.
+
+Development dependencies only, and nothing here loads them: `@vue/test-utils` formats HTML with its own bundled copy of js-beautify, so the tests do not exercise the updated packages. The built files are identical before and after. Lint, build and all 1573 tests pass with unchanged coverage, a clean install works on Node 22 and 24, and `npm audit` reports 0 vulnerabilities.
+
 ## 2026-12-31 — v0.1.25.94: bundled servers read and write JSON only
 
 The Compose files, the README example, OPERATIONS and `deployment-pins.test.ts` move to runtime 0.1.25.67 and admin 0.1.25.66, published today; events stays at 0.1.25.36. Both servers now return 415 for a YAML request body and answer `/v1` requests in JSON whatever the `Accept` header says. The dashboard sends and reads JSON only, so its code, its dependencies and the admin and runtime minimums are unchanged. No YAML protocol change.
