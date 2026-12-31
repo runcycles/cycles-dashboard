@@ -15,7 +15,7 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
-## [0.1.25.94] — 2026-12-30
+## [0.1.25.94] — 2026-12-31
 
 No dashboard changes, and the admin and runtime minimums stay the same.
 
