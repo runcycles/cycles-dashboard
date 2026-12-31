@@ -221,15 +221,16 @@ dashboard image does not need to change for an admin-only version bump.
 
 ## Upgrades and rollback
 
-The bundled stack pins runtime `0.1.25.66`, admin `0.1.25.64`, and events
+The bundled stack pins runtime `0.1.25.67`, admin `0.1.25.66`, and events
 `0.1.25.36`. The commands below pull whatever your `docker-compose.prod.yml`
 pins, so first set its image pins to these versions, or take the new file and
 reapply your changes.
 
 ### Before starting the new events worker
 
-These checks apply on every upgrade path to this fleet. Events `.27`, `.28`,
-`.30` and `.31` cannot run beside older workers, and admin `.57` must ship
+These checks apply if any events worker, in this bundle or outside it, is older
+than `.33`. Dashboard 0.1.25.88 and later ship `.33` or newer. Events `.27`,
+`.28`, `.30` and `.31` cannot run beside older workers, and admin `.57` must ship
 with events `.31` or later.
 
 - **Allowlist host wildcards (admin `.57`, events `.31`).** A host `*` in
@@ -251,16 +252,44 @@ with events `.31` or later.
   and also allow `HEXISTS` on `dispatch:send:members` and `ZSCORE` on
   `dispatch:recovery:staged`, which events `.33` reads.
 
+### API clients that use YAML
+
+This check applies on every upgrade path to this fleet. Since runtime `.67` and
+admin `.66`, the API reads and writes JSON only. A request body sent as
+`application/yaml` gets 415 `INVALID_REQUEST`, and response bodies under `/v1`
+are always `application/json`, whatever the `Accept` header asks for. Before
+upgrading, change clients that send YAML to send JSON; fields that the API does
+not know were ignored in YAML and get 400 in JSON. Clients that ask for YAML, or
+for a type such as `application/vnd.example+json`, must accept
+`application/json`. The dashboard and the Cycles clients already do. See the
+[runtime](https://github.com/runcycles/cycles-server/releases/tag/v0.1.25.67) and
+[admin](https://github.com/runcycles/cycles-server-admin/releases/tag/v0.1.25.66)
+notes.
+
+### From the 0.1.25.93 bundle
+
+Dashboard 0.1.25.93 shipped runtime `0.1.25.66`, admin `0.1.25.64` and the same
+events image. After the [YAML check](#api-clients-that-use-yaml) above, upgrade the two
+servers. No upgrade order is required:
+
+```bash
+set -e
+docker compose -f docker-compose.prod.yml pull cycles-admin cycles-server
+docker compose -f docker-compose.prod.yml up -d --wait --no-deps cycles-admin cycles-server
+```
+
+Then update the dashboard with the commands under **Dashboard bump** below.
+
 ### From the 0.1.25.92 bundle
 
 Dashboard 0.1.25.92 shipped runtime `0.1.25.65`, admin `0.1.25.63` and events
-`0.1.25.35`. The three new images only update Jackson, which fixes
+`0.1.25.35`. The three new images update Jackson, which fixes
 CVE-2026-142547: crafted JSON could use excessive CPU. Upgrade soon. In this
 bundle, requests without a valid key are rejected before their JSON is read, and
 the dashboard does not forward `/actuator`. If you also expose the runtime or admin server another
 way, no key is needed there: their public liveness and readiness probes parse a
-request body, so block `/actuator` until you upgrade. This update needs no extra
-checks or upgrade order:
+request body, so block `/actuator` until you upgrade. This update needs only the
+[YAML check](#api-clients-that-use-yaml) above, and no upgrade order:
 
 ```bash
 set -e
@@ -274,7 +303,8 @@ Then update the dashboard with the commands under **Dashboard bump** below.
 
 Dashboard 0.1.25.91 shipped runtime `0.1.25.64`, admin `0.1.25.60` and events
 `0.1.25.34`. All three new images update Spring Boot and Jackson. Admin `.61`, `.62` and
-`.63` also change behaviour, so check these first:
+`.63` also change behaviour, so check these first, together with the
+[YAML check](#api-clients-that-use-yaml) above:
 
 - **Bare `*` scope filters (admin `.61`).** A `*` entry in an API key's
   `scope_filter` now matches nothing. Keys that relied on it get 403
@@ -298,6 +328,10 @@ Dashboard 0.1.25.91 shipped runtime `0.1.25.64`, admin `0.1.25.60` and events
   list to CSV and check its `scope_filter` column for tenant subscriptions where
   the value is missing or too wide.
 
+Dashboard 0.1.25.90 shipped the same runtime and events images with admin `.59`.
+From there, also do the **Scope matching** check in the
+[next section](#from-the-012589-bundle).
+
 See the [admin 0.1.25.61 to 0.1.25.63 notes](https://github.com/runcycles/cycles-server-admin/blob/v0.1.25.63/CHANGELOG.md).
 No upgrade order is required:
 
@@ -312,16 +346,19 @@ Then update the dashboard with the commands under **Dashboard bump** below.
 ### From the 0.1.25.89 bundle
 
 Dashboard 0.1.25.89 shipped runtime `0.1.25.62`, admin `0.1.25.58` and events
-`0.1.25.33`. Admin `.59` and events `.34` only silence a Redis client warning.
+`0.1.25.33`, and so did 0.1.25.88. Admin `.59` and events `.34` only silence a Redis client warning.
 The runtime changes behaviour, so check these first, together with the admin
-`.61` to `.63` checks [above](#from-the-012591-bundle):
+`.61` to `.63` checks [above](#from-the-012591-bundle) and the
+[YAML check](#api-clients-that-use-yaml):
 
 - **API key scope filters (runtime `.63`).** A key with a `scope_filter` can
   now act only on subjects inside it; other requests return 403 `FORBIDDEN`.
-  Review key filters (`GET /v1/admin/api-keys`) before upgrading.
+  Review key filters (`GET /v1/admin/api-keys`) before upgrading. Such a key must
+  also restart sorted reservation lists from the first page.
 - **Budget-level overage policy (runtime `.64`).** A reservation or event that
   omits `overage_policy` now follows the budget's `commit_overage_policy`
-  before the tenant default.
+  before the tenant default, so review budgets that set `REJECT`. A numeric
+  `overage_policy` value now gets 400.
 - **Scope matching (admin `.60`).** Budget and balance requests compare
   `scope_filter` entries with the lowercase scope path, so rewrite entries that
   contain uppercase letters. `scope_prefix` matches whole path segments.
@@ -368,14 +405,20 @@ it, and remove the migration counter before the older worker starts.
 ### From a bundle with admin before 0.1.25.56
 
 Use a maintenance window for the first upgrade to admin `0.1.25.56` or later.
-Complete the [events checks](#before-starting-the-new-events-worker) before
-step 1, which starts the new events worker.
+Complete the [events checks](#before-starting-the-new-events-worker) and the
+[YAML check](#api-clients-that-use-yaml) before step 1, which starts the new
+runtime and events worker. The new images also bring the runtime and admin
+changes listed under [0.1.25.89](#from-the-012589-bundle) and
+[0.1.25.91](#from-the-012591-bundle), so do those checks too. Since runtime
+`.60`, API key permissions are enforced on runtime endpoints: check older keys
+for missing permissions, or set `cycles.auth.enforce-permissions=false` on the
+runtime while you migrate them.
 
 Events `.24` changed the internal members of `evidence:processing` from
-raw source JSON to claim IDs. If evidence signing is enabled, stop every older
-events replica and use the older workers to drain or recover
-`evidence:processing` before starting `.24`; records in `evidence:pending` may
-remain queued.
+raw source JSON to claim IDs. If evidence signing is enabled and you run an
+older worker, first let the older workers drain or recover
+`evidence:processing`, then stop every one of them before starting the new
+worker; records in `evidence:pending` may remain queued.
 
 Before starting events `.25` or admin `.54`, set one persistent base64-encoded
 32-byte `WEBHOOK_SECRET_ENCRYPTION_KEY` for both services. Production Compose
@@ -448,7 +491,7 @@ recreates only the changed service. Previous dashboard versions are listed in
 the dashboard alone unless the release notes say the admin minimum moved.
 For the first `.56` admin migration, use the compatible-writer or snapshot
 rollback procedure above. Older admin writers can erase encrypted headers.
-Events is an exception. Rolling the bundled `.33` back to `.26` needs the
+Events is an exception. Rolling the bundled worker back to `.26` needs the
 [events rollback](#from-the-012587-bundle) procedure, and a rollback to an
 intermediate release still needs upgraded workers to drain retry checkpoints
 (to `.30` or earlier) and pending subscription-health updates (to `.29` or earlier) first;

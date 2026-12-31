@@ -33,7 +33,7 @@ services:
     # cycles-server-admin — keep in sync with docker-compose.prod.yml.
     # Pinned to a reviewed published release. deployment-pins.test.ts asserts
     # this version, and AUDIT.md "Baseline requirements" lists what it adds.
-    image: ghcr.io/runcycles/cycles-server:0.1.25.66
+    image: ghcr.io/runcycles/cycles-server:0.1.25.67
     restart: unless-stopped
     ports:
       - "127.0.0.1:7878:7878"  # loopback-only — see dashboard service note
@@ -91,7 +91,7 @@ services:
 
   cycles-admin:
     logging: *default-logging
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.64
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.66
     restart: unless-stopped
     ports:
       - "127.0.0.1:7979:7979"  # loopback-only — see dashboard service note
