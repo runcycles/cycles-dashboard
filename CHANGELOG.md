@@ -15,6 +15,14 @@ Dashboard versions track the governance spec (`cycles-governance-admin-v0.1.25.y
 end-to-end support. The fourth segment bumps independently for dashboard-only
 UX work that does not advance spec alignment.
 
+## [0.1.25.94] — 2026-12-31
+
+No dashboard changes, and the admin and runtime minimums stay the same.
+
+- **Behaviour change for API clients that use YAML:** the bundled Compose files and README example pin runtime `0.1.25.67` and admin `0.1.25.66` (events `0.1.25.36` is unchanged). Both servers now read and write JSON only: a YAML request body gets 415, and response bodies under `/v1` are always `application/json`, whatever the `Accept` header asks for. Clients that send and accept `application/json`, including the dashboard, are unaffected. See [what to check](OPERATIONS.md#api-clients-that-use-yaml) and the [upgrade instructions](OPERATIONS.md#from-the-012593-bundle).
+- Admin `0.1.25.65`, included in this update, returns 404 for paths that do not exist and 415 when a request body has an unsupported or missing `Content-Type`. Both returned 500.
+- The [upgrade guide](OPERATIONS.md#upgrades-and-rollback) now covers dashboard 0.1.25.88 and 0.1.25.90. For bundles with admin before 0.1.25.56, it also lists the runtime and admin checks that the new images need.
+
 ## [0.1.25.93] — 2026-12-30
 
 No dashboard changes, and the admin and runtime minimums stay the same.

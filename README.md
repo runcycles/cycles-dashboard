@@ -384,7 +384,7 @@ services:
       - cycles
 
   dashboard:
-    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.93
+    image: ghcr.io/runcycles/cycles-dashboard:0.1.25.94
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1/"]
@@ -406,7 +406,7 @@ services:
       - cycles
 
   cycles-admin:
-    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.64
+    image: ghcr.io/runcycles/cycles-server-admin:0.1.25.66
     restart: unless-stopped
     environment:
       REDIS_HOST: redis
@@ -439,7 +439,7 @@ services:
   # for the local demo identity, or set the CyclesEvidence env vars on both
   # cycles-server and cycles-events in your deployment.
   cycles-server:
-    image: ghcr.io/runcycles/cycles-server:0.1.25.66
+    image: ghcr.io/runcycles/cycles-server:0.1.25.67
     restart: unless-stopped
     environment:
       REDIS_HOST: redis
